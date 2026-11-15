@@ -69,6 +69,8 @@ export type UserQuery = NonNullable<
 >;
 export type CreateUserInput = components["schemas"]["CreateUserDto"];
 export type UpdateUserInput = components["schemas"]["UpdateUserDto"];
+export type UpdateProfileInput = components["schemas"]["UpdateProfileDto"];
+export type ChangePasswordInput = components["schemas"]["ChangePasswordDto"];
 export type Branding = components["schemas"]["BrandingResponseDto"];
 export type UpdateBrandingInput = components["schemas"]["UpdateBrandingDto"];
 export type ApiErrorPayload = components["schemas"]["ApiErrorDto"];
@@ -109,6 +111,10 @@ export type RejectOrderInput = components["schemas"]["RejectOrderDto"];
 export type ChangeOrderStatusInput =
   components["schemas"]["ChangeOrderStatusDto"];
 export type ReportSummary = components["schemas"]["SummaryResponseDto"];
+export type OperationsDashboard =
+  components["schemas"]["DashboardResponseDto"];
+export type OperationsDashboardOrder =
+  components["schemas"]["DashboardRecentOrderDto"];
 export type ReportQuery = NonNullable<
   operations["ReportsController_summary"]["parameters"]["query"]
 >;

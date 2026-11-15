@@ -292,6 +292,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["UsersController_updateProfile"];
+        trace?: never;
+    };
+    "/api/users/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["UsersController_changePassword"];
+        trace?: never;
+    };
     "/api/users/{id}": {
         parameters: {
             query?: never;
@@ -612,6 +644,22 @@ export interface paths {
         patch: operations["StaffOrdersController_setStatus"];
         trace?: never;
     };
+    "/api/reports/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports/summary": {
         parameters: {
             query?: never;
@@ -904,6 +952,14 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        UpdateProfileDto: {
+            name?: string;
+            email?: string;
+        };
+        ChangePasswordDto: {
+            currentPassword: string;
+            newPassword: string;
+        };
         UpdateUserDto: {
             name?: string;
             email?: string;
@@ -1106,6 +1162,8 @@ export interface components {
             /** Format: date-time */
             acceptedAt: string | null;
             /** Format: date-time */
+            preparingAt: string | null;
+            /** Format: date-time */
             readyAt: string | null;
             /** Format: date-time */
             deliveredAt: string | null;
@@ -1137,6 +1195,8 @@ export interface components {
             /** Format: date-time */
             acceptedAt: string | null;
             /** Format: date-time */
+            preparingAt: string | null;
+            /** Format: date-time */
             readyAt: string | null;
             /** Format: date-time */
             deliveredAt: string | null;
@@ -1157,6 +1217,58 @@ export interface components {
         ChangeOrderStatusDto: {
             /** @enum {string} */
             status: "PREPARING" | "READY" | "DELIVERED" | "CANCELLED";
+        };
+        DashboardStatusCountDto: {
+            /** @enum {string} */
+            status: "PENDING" | "ACCEPTED" | "PREPARING" | "READY" | "DELIVERED" | "REJECTED" | "CANCELLED";
+            count: number;
+        };
+        DashboardDayDto: {
+            /** Format: date */
+            date: string;
+            ordersCount: number;
+            deliveredCount: number;
+            cancelledCount: number;
+            salesCents: number;
+        };
+        DashboardHourDto: {
+            hour: number;
+            ordersCount: number;
+        };
+        DashboardRecentOrderDto: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            tableLabel: string;
+            /** @enum {string} */
+            status: "PENDING" | "ACCEPTED" | "PREPARING" | "READY" | "DELIVERED" | "REJECTED" | "CANCELLED";
+            guestsCount: number;
+            totalCents: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        DashboardResponseDto: {
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            currency: string;
+            ordersCount: number;
+            activeCount: number;
+            completedCount: number;
+            cancelledCount: number;
+            rejectedCount: number;
+            salesCents: number;
+            averageTicketCents: number | null;
+            averageAcceptanceMinutes: number | null;
+            averagePreparationMinutes: number | null;
+            averageDeliveryMinutes: number | null;
+            statusCounts: components["schemas"]["DashboardStatusCountDto"][];
+            days: components["schemas"]["DashboardDayDto"][];
+            hours: components["schemas"]["DashboardHourDto"][];
+            recentOrders: components["schemas"]["DashboardRecentOrderDto"][];
         };
         DailySummaryDto: {
             /** Format: date */
@@ -3291,6 +3403,162 @@ export interface operations {
             };
         };
     };
+    UsersController_updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    UsersController_changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
     UsersController_findOne: {
         parameters: {
             query?: never;
@@ -5338,6 +5606,70 @@ export interface operations {
                 };
             };
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+        };
+    };
+    ReportsController_dashboard: {
+        parameters: {
+            query?: {
+                /** @description Primeiro dia do período em Africa/Luanda. Por defeito, seis dias antes de to. */
+                from?: string;
+                /** @description Último dia do período em Africa/Luanda. Por defeito, hoje. */
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponseDto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorDto"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

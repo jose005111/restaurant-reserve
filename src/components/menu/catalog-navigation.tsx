@@ -17,7 +17,7 @@ export function CatalogNavigation({
   return (
     <nav
       aria-label="Submenus de Menu"
-      className={collapsed ? 'space-y-1' : 'ml-5 space-y-1 border-l pl-2'}
+      className={collapsed ? 'space-y-1' : 'ml-5 space-y-1 border-l border-sidebar-border pl-2'}
     >
       {(
         [
@@ -33,7 +33,7 @@ export function CatalogNavigation({
                 aria-label={`Menu: ${label}`}
                 aria-current={pathname === to ? 'page' : undefined}
                 onClick={onNavigate}
-                className={`flex items-center gap-3 rounded-lg p-2 text-sm focus-visible:outline focus-visible:outline-ring ${collapsed ? 'justify-center' : ''} ${pathname === to ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+                className={`flex items-center gap-3 rounded-lg p-2 text-sm focus-visible:outline focus-visible:outline-ring ${collapsed ? 'justify-center' : ''} ${pathname === to ? 'bg-sidebar-primary text-sidebar-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
               >
                 <Icon aria-hidden="true" className="size-4 shrink-0" />
                 {!collapsed && label}

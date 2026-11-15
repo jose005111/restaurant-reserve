@@ -61,6 +61,7 @@ const order: PublicOrder = {
   rejectionReason: null,
   createdAt: '2026-11-10T12:00:00Z',
   acceptedAt: null,
+  preparingAt: null,
   readyAt: null,
   deliveredAt: null,
   cancelledAt: null,
@@ -166,10 +167,10 @@ describe('public checkout', () => {
       />,
     )
     await act(async () => {
-      action('Adicionar Água ao carrinho').click()
+      action('Adicionar Água à lista').click()
     })
     await act(async () => {
-      action('Abrir carrinho, 1 produto').click()
+      action('Abrir lista, 1 produto').click()
     })
     await change(`quantity-${item.id}`, '2')
     await change(`note-${item.id}`, 'Fresca')

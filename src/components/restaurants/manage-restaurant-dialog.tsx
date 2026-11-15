@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
-import { Activity, Loader2, Settings2 } from "lucide-react";
+import { Activity, Loader2, Settings2, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,6 +19,8 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useRestaurantActivity,
+  useRestaurant,
+  useDeleteRestaurant,
   useUpdateRestaurant,
   useUpdateRestaurantStatus,
 } from "@/hooks/use-restaurants";
@@ -47,7 +49,10 @@ export function ManageRestaurantDialog({
   restaurant: Restaurant;
 }) {
   const [open, setOpen] = useState(false);
+  const detail = useRestaurant(restaurant.id, open);
+  const current = detail.data ?? restaurant;
   const activity = useRestaurantActivity(restaurant.id, open);
+  const remove = useDeleteRestaurant();
   const update = useUpdateRestaurant();
   const updateStatus = useUpdateRestaurantStatus();
   const form = useForm<ManageRestaurantFormValues>({
@@ -56,8 +61,8 @@ export function ManageRestaurantDialog({
   });
 
   useEffect(() => {
-    if (!open) form.reset(formValues(restaurant));
-  }, [open, restaurant, form]);
+    form.reset(formValues(current));
+  }, [open, current, form]);
 
   const save = form.handleSubmit(async (values) => {
     try {
@@ -81,7 +86,7 @@ export function ManageRestaurantDialog({
     }
   });
 
-  const suspended = restaurant.status === RestaurantStatus.SUSPENDED;
+  const suspended = current.status === RestaurantStatus.SUSPENDED;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -101,6 +106,11 @@ export function ManageRestaurantDialog({
             Plano, limites e actividade do restaurante.
           </DialogDescription>
         </DialogHeader>
+        {detail.isError && (
+          <p role="alert" className="text-sm text-destructive">
+            Não foi possível actualizar os dados do restaurante. A mostrar os dados da lista.
+          </p>
+        )}
 
         <section
           className="space-y-3 rounded-lg border p-4"
@@ -125,7 +135,7 @@ export function ManageRestaurantDialog({
                 label="Vendas aceites (30 dias)"
                 value={new Intl.NumberFormat("pt-AO", {
                   style: "currency",
-                  currency: restaurant.currency,
+                  currency: current.currency,
                 }).format(activity.data.salesCents30Days / 100)}
               />
               <Metric
@@ -141,15 +151,15 @@ export function ManageRestaurantDialog({
               />
               <Metric
                 label="Mesas"
-                value={`${activity.data.tablesCount} / ${restaurant.maxTables}`}
+                value={`${activity.data.tablesCount} / ${current.maxTables}`}
               />
               <Metric
                 label="Itens do menu"
-                value={`${activity.data.menuItemsCount} / ${restaurant.maxMenuItems}`}
+                value={`${activity.data.menuItemsCount} / ${current.maxMenuItems}`}
               />
               <Metric
                 label="Utilizadores activos"
-                value={`${activity.data.activeUsersCount} / ${restaurant.maxUsers}`}
+                value={`${activity.data.activeUsersCount} / ${current.maxUsers}`}
               />
             </div>
           ) : null}
@@ -271,6 +281,26 @@ export function ManageRestaurantDialog({
                     "Não foi possível alterar o estado",
                   ),
                 );
+                throw error;
+              }
+            }}
+          />
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t pt-4">
+          <p className="text-sm text-muted-foreground">Eliminar o restaurante e os dados associados.</p>
+          <ConfirmDialog
+            trigger={<Button type="button" variant="destructive" disabled={remove.isPending}><Trash2 className="size-4" /> Eliminar</Button>}
+            title={`Eliminar ${current.name}?`}
+            description="Esta acção elimina definitivamente o restaurante e os dados associados."
+            confirmLabel="Eliminar restaurante"
+            destructive
+            onConfirm={async () => {
+              try {
+                await remove.mutateAsync(current.id);
+                toast.success("Restaurante eliminado");
+                setOpen(false);
+              } catch (error) {
+                toast.error(getApiErrorMessage(error, "Não foi possível eliminar o restaurante"));
                 throw error;
               }
             }}

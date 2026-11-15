@@ -226,6 +226,7 @@ describe('catalog details and actions', () => {
       '50000 cêntimos',
     )
     for (const button of document.querySelectorAll('button')) {
+      if (button.getAttribute('role') === 'combobox') continue
       expect(button.getAttribute('aria-label')).toBeTruthy()
       expect(button.querySelector('svg')).not.toBeNull()
     }

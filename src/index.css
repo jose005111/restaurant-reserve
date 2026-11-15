@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
@@ -33,6 +33,20 @@
     --color-secondary: var(--secondary);
     --color-primary-foreground: var(--primary-foreground);
     --color-primary: var(--primary);
+    --color-primary-texto: var(--primary-texto);
+    --color-primary-suave: var(--primary-suave);
+    --color-sucesso: var(--sucesso);
+    --color-sucesso-suave: var(--sucesso-suave);
+    --color-sucesso-texto: var(--sucesso-texto);
+    --color-aviso: var(--aviso);
+    --color-aviso-suave: var(--aviso-suave);
+    --color-aviso-texto: var(--aviso-texto);
+    --color-info: var(--info);
+    --color-info-suave: var(--info-suave);
+    --color-info-texto: var(--info-texto);
+    --color-perigo: var(--perigo);
+    --color-perigo-suave: var(--perigo-suave);
+    --color-perigo-texto: var(--perigo-texto);
     --color-popover-foreground: var(--popover-foreground);
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
@@ -49,72 +63,108 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --brand-primary: hsl(224 65% 35%);
+    --brand-primary-foreground: hsl(0 0% 100%);
+    --brand-secondary: hsl(220 16% 95%);
+    --brand-secondary-foreground: hsl(224 25% 16%);
+    --brand-accent: hsl(224 50% 94%);
+    --brand-accent-foreground: hsl(224 65% 35%);
+    --brand-radius: 0.875rem;
+
+    --background: var(--brand-background, hsl(220 22% 97%));
+    --foreground: var(--brand-foreground, hsl(224 25% 12%));
+    --card: var(--brand-card, hsl(0 0% 100%));
+    --card-foreground: var(--brand-foreground, hsl(224 25% 12%));
+    --popover: var(--brand-card, hsl(0 0% 100%));
+    --popover-foreground: var(--brand-foreground, hsl(224 25% 12%));
+    --primary: var(--brand-primary);
+    --primary-foreground: var(--brand-primary-foreground);
+    --primary-texto: color-mix(in oklab, var(--brand-primary) 82%, black);
+    --primary-suave: color-mix(in oklab, var(--brand-primary) 10%, var(--card));
+    --secondary: color-mix(in oklab, var(--brand-secondary) 12%, var(--card));
+    --secondary-foreground: hsl(224 25% 16%);
+    --muted: hsl(220 18% 96%);
+    --muted-foreground: hsl(220 9% 40%);
+    --accent: color-mix(in oklab, var(--brand-accent) 12%, var(--card));
+    --accent-foreground: hsl(224 25% 16%);
+    --destructive: hsl(0 72% 46%);
+    --border: hsl(220 15% 91%);
+    --input: hsl(220 14% 86%);
+    --ring: var(--brand-primary);
+    --chart-1: var(--brand-primary);
+    --chart-2: hsl(213 85% 42%);
+    --chart-3: hsl(152 62% 32%);
+    --chart-4: hsl(32 95% 38%);
+    --chart-5: hsl(0 72% 46%);
+    --radius: var(--brand-radius);
+    --sidebar: var(--brand-card, hsl(0 0% 100%));
+    --sidebar-foreground: var(--brand-foreground, hsl(224 25% 12%));
+    --sidebar-primary: var(--brand-primary);
+    --sidebar-primary-foreground: var(--brand-primary-foreground);
+    --sidebar-accent: color-mix(in oklab, var(--brand-primary) 10%, var(--sidebar));
+    --sidebar-accent-foreground: color-mix(in oklab, var(--brand-primary) 82%, black);
+    --sidebar-border: hsl(220 15% 91%);
+    --sidebar-ring: var(--brand-primary);
+    --sucesso: hsl(152 62% 32%);
+    --sucesso-suave: hsl(152 50% 94%);
+    --sucesso-texto: hsl(152 62% 24%);
+    --aviso: hsl(32 95% 38%);
+    --aviso-suave: hsl(40 95% 92%);
+    --aviso-texto: hsl(28 90% 28%);
+    --info: hsl(213 85% 42%);
+    --info-suave: hsl(213 90% 95%);
+    --info-texto: hsl(213 85% 34%);
+    --perigo: hsl(0 72% 46%);
+    --perigo-suave: hsl(0 80% 96%);
+    --perigo-texto: hsl(0 72% 38%);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: var(--brand-background, hsl(226 32% 7%));
+    --foreground: var(--brand-foreground, hsl(220 24% 95%));
+    --card: var(--brand-card, hsl(226 27% 10%));
+    --card-foreground: var(--brand-foreground, hsl(220 24% 95%));
+    --popover: var(--brand-card, hsl(226 27% 10%));
+    --popover-foreground: var(--brand-foreground, hsl(220 24% 95%));
+    --primary: color-mix(in oklab, var(--brand-primary) 64%, white);
+    --primary-foreground: color-mix(in oklab, var(--brand-primary) 15%, black);
+    --primary-texto: color-mix(in oklab, var(--brand-primary) 55%, white);
+    --primary-suave: color-mix(in oklab, var(--brand-primary) 22%, var(--card));
+    --secondary: color-mix(in oklab, var(--brand-secondary) 16%, var(--card));
+    --secondary-foreground: hsl(220 24% 92%);
+    --muted: hsl(226 22% 14%);
+    --muted-foreground: hsl(220 14% 68%);
+    --accent: color-mix(in oklab, var(--brand-accent) 22%, var(--card));
+    --accent-foreground: color-mix(in oklab, var(--brand-accent) 70%, white);
+    --destructive: hsl(0 62% 48%);
+    --border: hsl(226 20% 19%);
+    --input: hsl(226 20% 23%);
+    --ring: color-mix(in oklab, var(--brand-primary) 65%, white);
+    --chart-1: color-mix(in oklab, var(--brand-primary) 64%, white);
+    --chart-2: hsl(213 90% 58%);
+    --chart-3: hsl(152 55% 42%);
+    --chart-4: hsl(38 92% 50%);
+    --chart-5: hsl(0 62% 48%);
+    --sidebar: var(--brand-card, hsl(226 30% 9%));
+    --sidebar-foreground: var(--brand-foreground, hsl(220 24% 95%));
+    --sidebar-primary: color-mix(in oklab, var(--brand-primary) 64%, white);
+    --sidebar-primary-foreground: color-mix(in oklab, var(--brand-primary) 15%, black);
+    --sidebar-accent: color-mix(in oklab, var(--brand-primary) 20%, var(--sidebar));
+    --sidebar-accent-foreground: color-mix(in oklab, var(--brand-primary) 55%, white);
+    --sidebar-border: hsl(226 20% 18%);
+    --sidebar-ring: color-mix(in oklab, var(--brand-primary) 65%, white);
+    --sucesso: hsl(152 55% 42%);
+    --sucesso-suave: hsl(152 40% 15%);
+    --sucesso-texto: hsl(152 55% 62%);
+    --aviso: hsl(38 92% 50%);
+    --aviso-suave: hsl(38 50% 15%);
+    --aviso-texto: hsl(38 92% 64%);
+    --info: hsl(213 90% 58%);
+    --info-suave: hsl(213 50% 17%);
+    --info-texto: hsl(213 90% 72%);
+    --perigo: hsl(0 62% 48%);
+    --perigo-suave: hsl(0 45% 17%);
+    --perigo-texto: hsl(0 90% 72%);
 }
 
 @layer base {
@@ -127,4 +177,15 @@
   html {
     @apply font-sans;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

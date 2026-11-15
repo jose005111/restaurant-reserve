@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createRestaurant,
   listRestaurants,
+  getRestaurant,
+  deleteRestaurant,
   publicSignup,
   getRestaurantActivity,
   updateRestaurant,
@@ -18,6 +20,7 @@ import type {
 
 export const restaurantKeys = {
   all: ["restaurants"] as const,
+  detail: (id: string) => ["restaurants", id] as const,
   activity: (id: string) => ["restaurants", id, "activity"] as const,
 };
 export const restaurantsQueryKey = restaurantKeys.all;
@@ -37,6 +40,25 @@ export function useRestaurantActivity(id: string, enabled: boolean) {
     queryKey: restaurantKeys.activity(id),
     queryFn: () => getRestaurantActivity(id),
     enabled,
+  });
+}
+
+export function useRestaurant(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: restaurantKeys.detail(id),
+    queryFn: () => getRestaurant(id),
+    enabled,
+  });
+}
+
+export function useDeleteRestaurant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteRestaurant,
+    onSuccess: (_result, id) => {
+      queryClient.removeQueries({ queryKey: restaurantKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: restaurantKeys.all });
+    },
   });
 }
 

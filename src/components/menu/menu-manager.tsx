@@ -14,6 +14,7 @@ import {
   Package,
 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
+import { SearchableSelect } from '@/components/ui/searchable-select'
 import { Badge } from '@/components/ui/badge'
 import {
   Table,
@@ -181,25 +182,24 @@ export function CatalogManager({ kind }: { kind: 'categories' | 'products' }) {
               label="Categoria"
               tooltip="Filtrar produtos por categoria"
             >
-              <select
+              <SearchableSelect
                 id="catalog-category"
-                aria-label="Filtrar por categoria"
-                className="h-9 rounded-md border bg-background px-3"
                 disabled={options.isPending || options.isError}
                 value={categoryId}
-                onChange={(event) => {
-                  setCategoryId(event.target.value)
+                onValueChange={(value) => {
+                  setCategoryId(value)
                   setPage(1)
                 }}
-              >
-                <option value="">Todas as categorias</option>
-                {options.data?.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                    {category.isActive ? '' : ' (inactiva)'}
-                  </option>
-                ))}
-              </select>
+                placeholder="Todas as categorias"
+                searchPlaceholder="Pesquisar categoria..."
+                options={[
+                  { value: '', label: 'Todas as categorias' },
+                  ...(options.data?.map((category) => ({
+                    value: category.id,
+                    label: `${category.name}${category.isActive ? '' : ' (inactiva)'}`,
+                  })) ?? []),
+                ]}
+              />
             </CatalogFilter>
           )}
           <CatalogFilter

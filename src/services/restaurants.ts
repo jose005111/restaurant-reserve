@@ -27,6 +27,15 @@ export async function listRestaurants(): Promise<Restaurant[]> {
   return data;
 }
 
+export async function getRestaurant(id: string): Promise<Restaurant> {
+  const { data } = await api.get<Restaurant>(`/restaurants/${id}`);
+  return data;
+}
+
+export async function deleteRestaurant(id: string): Promise<void> {
+  await api.delete(`/restaurants/${id}`);
+}
+
 export async function getRestaurantActivity(
   id: string,
 ): Promise<RestaurantActivity> {

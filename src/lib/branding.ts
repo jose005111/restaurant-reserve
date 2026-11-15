@@ -42,25 +42,62 @@ function readableOn(hex: string): string {
   return luminance > 150 ? '#111827' : '#FFFFFF'
 }
 
-export function applyBranding(branding: Branding): void {
+interface ApplyBrandingOptions {
+  surfaces?: boolean
+}
+
+const LEGACY_PROPERTIES = [
+  '--background',
+  '--foreground',
+  '--card',
+  '--card-foreground',
+  '--popover',
+  '--popover-foreground',
+  '--primary',
+  '--primary-foreground',
+  '--secondary',
+  '--secondary-foreground',
+  '--accent',
+  '--accent-foreground',
+  '--radius',
+]
+
+export function applyBranding(
+  branding: Branding,
+  { surfaces = true }: ApplyBrandingOptions = {},
+): void {
   const style = document.documentElement.style
 
-  style.setProperty('--background', branding.backgroundColor)
-  style.setProperty('--foreground', branding.textColor)
-  style.setProperty('--card', branding.surfaceColor)
-  style.setProperty('--card-foreground', branding.textColor)
-  style.setProperty('--popover', branding.surfaceColor)
-  style.setProperty('--popover-foreground', branding.textColor)
-  style.setProperty('--primary', branding.primaryColor)
-  style.setProperty('--primary-foreground', readableOn(branding.primaryColor))
-  style.setProperty('--secondary', branding.secondaryColor)
+  for (const property of LEGACY_PROPERTIES) {
+    style.removeProperty(property)
+  }
+
+  style.setProperty('--brand-primary', branding.primaryColor)
   style.setProperty(
-    '--secondary-foreground',
+    '--brand-primary-foreground',
+    readableOn(branding.primaryColor),
+  )
+  style.setProperty('--brand-secondary', branding.secondaryColor)
+  style.setProperty(
+    '--brand-secondary-foreground',
     readableOn(branding.secondaryColor),
   )
-  style.setProperty('--accent', branding.accentColor)
-  style.setProperty('--accent-foreground', readableOn(branding.accentColor))
-  style.setProperty('--radius', `${branding.borderRadius / 16}rem`)
+  style.setProperty('--brand-accent', branding.accentColor)
+  style.setProperty(
+    '--brand-accent-foreground',
+    readableOn(branding.accentColor),
+  )
+  style.setProperty('--brand-radius', `${branding.borderRadius / 16}rem`)
+
+  if (surfaces) {
+    style.setProperty('--brand-background', branding.backgroundColor)
+    style.setProperty('--brand-card', branding.surfaceColor)
+    style.setProperty('--brand-foreground', branding.textColor)
+  } else {
+    style.removeProperty('--brand-background')
+    style.removeProperty('--brand-card')
+    style.removeProperty('--brand-foreground')
+  }
 
   if (branding.fontFamily) {
     style.setProperty(
@@ -78,19 +115,17 @@ export function isOnboardingComplete(branding: Branding): boolean {
 
 export function resetBranding(): void {
   const properties = [
-    '--background',
-    '--foreground',
-    '--card',
-    '--card-foreground',
-    '--popover',
-    '--popover-foreground',
-    '--primary',
-    '--primary-foreground',
-    '--secondary',
-    '--secondary-foreground',
-    '--accent',
-    '--accent-foreground',
-    '--radius',
+    ...LEGACY_PROPERTIES,
+    '--brand-primary',
+    '--brand-primary-foreground',
+    '--brand-secondary',
+    '--brand-secondary-foreground',
+    '--brand-accent',
+    '--brand-accent-foreground',
+    '--brand-background',
+    '--brand-card',
+    '--brand-foreground',
+    '--brand-radius',
     '--font-sans',
   ]
 

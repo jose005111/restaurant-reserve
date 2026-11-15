@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { Field } from '@/components/forms/field'
 import { Save, Power, FolderOpen } from 'lucide-react'
 import { CatalogAction } from './catalog-action'
 import { CatalogFilter } from './catalog-filter'
 import { Input } from '@/components/ui/input'
+import { SearchableSelect } from '@/components/ui/searchable-select'
 import { Textarea } from '@/components/ui/textarea'
 import { categorySchema, menuItemSchema } from '@/schemas/menu'
 import type { CategoryFormValues, MenuItemFormValues } from '@/schemas/menu'
@@ -129,20 +130,26 @@ export function MenuItemForm({
         label="Categoria"
         tooltip="Escolher a categoria do produto, incluindo categorias inactivas"
       >
-        <select
-          id="item-category"
-          className="h-11 w-full rounded-md border bg-background px-3"
-          aria-invalid={Boolean(form.formState.errors.categoryId)}
-          {...form.register('categoryId')}
-        >
-          <option value="">Escolhe uma categoria</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-              {category.isActive ? '' : ' (inactiva)'}
-            </option>
-          ))}
-        </select>
+        <Controller
+          control={form.control}
+          name="categoryId"
+          render={({ field }) => (
+            <SearchableSelect
+              id="item-category"
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              invalid={Boolean(form.formState.errors.categoryId)}
+              placeholder="Escolhe uma categoria"
+              searchPlaceholder="Pesquisar categoria..."
+              className="h-11"
+              options={categories.map((category) => ({
+                value: category.id,
+                label: `${category.name}${category.isActive ? '' : ' (inactiva)'}`,
+              }))}
+            />
+          )}
+        />
       </CatalogFilter>
       {form.formState.errors.categoryId && (
         <p className="text-sm text-destructive">

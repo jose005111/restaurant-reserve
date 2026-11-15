@@ -1,8 +1,13 @@
+import { useEffect, useRef, useState } from "react";
 import { Clock, RefreshCw, XCircle } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { OrderCelebration, OrderWaitingAnimation } from "./order-motion";
+import { OrderStatusProgress } from "./order-status-progress";
+import { OrderTimeline } from "./order-timeline";
 import {
   useCancelPublicOrder,
   usePublicOrder,
@@ -20,8 +25,23 @@ const statusLabels: Record<PublicOrderStatus, string> = {
   REJECTED: "Rejeitado",
   CANCELLED: "Cancelado",
 };
+function wasCelebrated(key: string) {
+  try {
+    return sessionStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+function markCelebrated(key: string) {
+  try {
+    sessionStorage.setItem(key, "1");
+  } catch {
+    return;
+  }
+}
 export function PublicOrderPage({ publicCode }: { publicCode: string }) {
   const query = usePublicOrder(publicCode);
+  const preparingAt = query.data?.preparingAt ?? null;
   const cancel = useCancelPublicOrder(publicCode);
   const token = useCartStore(
     (state) =>
@@ -29,6 +49,31 @@ export function PublicOrderPage({ publicCode }: { publicCode: string }) {
         ([, cart]) => cart.lastOrderCode === publicCode,
       )?.[0],
   );
+  const reduceMotion = useReducedMotion();
+  const [celebration, setCelebration] = useState<
+    "confirmed" | "delivered" | null
+  >(null);
+  const celebrated = useRef({ confirmed: false, delivered: false });
+  useEffect(() => {
+    const current = query.data;
+    if (!current) return;
+    const age = Date.now() - new Date(current.createdAt).getTime();
+    const type =
+      current.status === "DELIVERED"
+        ? "delivered"
+        : current.status === "PENDING" && age >= 0 && age < 60_000
+          ? "confirmed"
+          : null;
+    if (!type || celebrated.current[type]) return;
+    const key = `restaurant-reserve.celebration.${type}.${publicCode}`;
+    if (wasCelebrated(key)) return;
+    const timer = window.setTimeout(() => {
+      celebrated.current[type] = true;
+      setCelebration(type);
+      markCelebrated(key);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [publicCode, query.data]);
   if (query.isPending)
     return (
       <main
@@ -66,13 +111,6 @@ export function PublicOrderPage({ publicCode }: { publicCode: string }) {
     style: "currency",
     currency: order.currency,
   });
-  const timeline = [
-    ["Recebido", order.createdAt],
-    ["Aceite", order.acceptedAt],
-    ["Pronto", order.readyAt],
-    ["Entregue", order.deliveredAt],
-    ["Cancelado", order.cancelledAt],
-  ] as const;
   return (
     <main className="mx-auto min-h-dvh max-w-2xl space-y-6 p-4 pb-10 sm:p-6">
       <header className="space-y-2">
@@ -86,8 +124,27 @@ export function PublicOrderPage({ publicCode }: { publicCode: string }) {
       </header>
       <section className="space-y-3 rounded-lg border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p role="status" aria-live="polite" className="font-semibold">
-            Estado: <Badge>{statusLabels[order.status]}</Badge>
+          <p
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-1.5 font-semibold"
+          >
+            Estado:{" "}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={order.status}
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
+                transition={{
+                  duration: reduceMotion ? 0 : 0.2,
+                  ease: "easeOut",
+                }}
+                className="inline-block"
+              >
+                <Badge>{statusLabels[order.status]}</Badge>
+              </motion.span>
+            </AnimatePresence>
           </p>
           <Button
             variant="outline"
@@ -125,11 +182,39 @@ export function PublicOrderPage({ publicCode }: { publicCode: string }) {
           </p>
         )}
       </section>
+      <OrderStatusProgress
+        status={order.status}
+        createdAt={order.createdAt}
+        acceptedAt={order.acceptedAt}
+        preparingAt={preparingAt}
+        readyAt={order.readyAt}
+        deliveredAt={order.deliveredAt}
+      />
+      {!isFinalOrderStatus(order.status) && (
+        <OrderWaitingAnimation
+          status={order.status}
+          createdAt={order.createdAt}
+          acceptedAt={order.acceptedAt}
+          readyAt={order.readyAt}
+          estimatedPrepMinutes={order.estimatedPrepMinutes}
+        />
+      )}
       <section className="space-y-3" aria-label="Produtos do pedido">
         <h2 className="text-lg font-semibold">O teu pedido</h2>
-        <ul className="divide-y rounded-lg border">
+        <motion.ul layout className="divide-y rounded-lg border">
           {order.items.map((item, index) => (
-            <li key={index} className="space-y-1 p-4">
+            <motion.li
+              key={index}
+              layout
+              initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.22,
+                delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.2),
+                ease: "easeOut",
+              }}
+              className="space-y-1 p-4"
+            >
               <div className="flex justify-between gap-3">
                 <h3 className="font-medium">
                   {item.quantity} × {item.nameSnapshot}
@@ -144,9 +229,9 @@ export function PublicOrderPage({ publicCode }: { publicCode: string }) {
               {item.note && (
                 <p className="whitespace-pre-line text-sm">Nota: {item.note}</p>
               )}
-            </li>
+            </motion.li>
           ))}
-        </ul>
+        </motion.ul>
         {order.customerNote && (
           <div className="rounded-lg bg-muted p-3 text-sm">
             <p className="font-medium">Nota geral</p>
@@ -158,21 +243,14 @@ export function PublicOrderPage({ publicCode }: { publicCode: string }) {
           <span>{money.format(order.totalCents / 100)}</span>
         </p>
       </section>
-      <section
-        className="space-y-2 text-sm text-muted-foreground"
-        aria-label="Histórico do pedido"
-      >
-        {timeline
-          .filter(([, date]) => date)
-          .map(([label, date]) => (
-            <p key={label}>
-              {label}:{" "}
-              {new Date(date!).toLocaleString("pt-AO", {
-                timeZone: "Africa/Luanda",
-              })}
-            </p>
-          ))}
-      </section>
+      <OrderTimeline
+        createdAt={order.createdAt}
+        acceptedAt={order.acceptedAt}
+        preparingAt={preparingAt}
+        readyAt={order.readyAt}
+        deliveredAt={order.deliveredAt}
+        cancelledAt={order.cancelledAt}
+      />
       {order.status === "PENDING" && (
         <ConfirmDialog
           destructive
@@ -201,6 +279,14 @@ export function PublicOrderPage({ publicCode }: { publicCode: string }) {
         >
           Voltar ao menu
         </a>
+      )}
+      {celebration && (
+        <OrderCelebration
+          type={celebration}
+          orderNumber={order.number}
+          tableLabel={order.tableLabel}
+          onDone={() => setCelebration(null)}
+        />
       )}
     </main>
   );

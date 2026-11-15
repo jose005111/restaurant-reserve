@@ -87,10 +87,12 @@ describe('public menu', () => {
         }}
       />,
     )
-    await change('public-table', 'table-2')
-    expect(
-      (document.getElementById('public-table') as HTMLSelectElement).value,
-    ).toBe('table-2')
+    await act(async () => document.getElementById('public-table')?.click())
+    await change('public-table-search', 'Mesa 4')
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('[role="option"]')?.click()
+    })
+    expect(document.getElementById('public-table')?.textContent).toContain('Mesa 4')
     await change('public-search', 'sobremesa')
     expect(document.body.textContent).not.toContain('Calulu')
     expect(document.body.textContent).toContain('Nenhum prato corresponde')

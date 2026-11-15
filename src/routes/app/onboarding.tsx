@@ -126,11 +126,14 @@ export function OnboardingWizard({ branding }: { branding: Branding }) {
   const liveValues = form.watch()
 
   useEffect(() => {
-    applyBranding({
-      ...branding,
-      ...liveValues,
-      borderRadius: Number(liveValues.borderRadius) || 0,
-    })
+    applyBranding(
+      {
+        ...branding,
+        ...liveValues,
+        borderRadius: Number(liveValues.borderRadius) || 0,
+      },
+      { surfaces: false },
+    )
   }, [branding, liveValues])
 
   const goNext = async () => {

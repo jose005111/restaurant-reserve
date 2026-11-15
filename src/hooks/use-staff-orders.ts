@@ -49,7 +49,7 @@ export function useStaffOrders(query: StaffOrderQuery) {
       setLive(false);
     };
   }, [client, tenant, token, user?.role]);
-  return useQuery({
+  const result = useQuery({
     queryKey: staffOrderKeys.list(tenant, query),
     queryFn: ({ signal }) => orders.listOrders(query, signal),
     enabled:
@@ -57,6 +57,7 @@ export function useStaffOrders(query: StaffOrderQuery) {
       (user?.role === UserRole.ADMIN || user?.role === UserRole.COUNTER),
     refetchInterval: isLive ? false : 15_000,
   });
+  return { ...result, isLive };
 }
 
 function useOrderMutation<T>(

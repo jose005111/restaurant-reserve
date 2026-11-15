@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
   Table,
   TableBody,
@@ -93,21 +94,23 @@ function PlatformUsersPage() {
               <option value="COUNTER">Balcão</option>
             </select>
           </label>
-          <label className="space-y-2 text-sm font-medium">
-            Restaurante
-            <select
+          <div className="space-y-2 text-sm font-medium">
+            <label htmlFor="users-restaurant">Restaurante</label>
+            <SearchableSelect
+              id="users-restaurant"
               value={restaurantId}
-              onChange={(event) => setRestaurantId(event.target.value)}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <option value="">Todos</option>
-              {restaurants.map((restaurant) => (
-                <option key={restaurant.id} value={restaurant.id}>
-                  {restaurant.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              onValueChange={setRestaurantId}
+              placeholder="Todos"
+              searchPlaceholder="Pesquisar restaurante..."
+              options={[
+                { value: '', label: 'Todos' },
+                ...restaurants.map((restaurant) => ({
+                  value: restaurant.id,
+                  label: restaurant.name,
+                })),
+              ]}
+            />
+          </div>
           <label className="space-y-2 text-sm font-medium">
             Estado
             <select

@@ -14,10 +14,12 @@ import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AppDashboardRouteImport } from './routes/app/dashboard'
 import { Route as AppLinksRouteImport } from './routes/app/links'
 import { Route as AppMenuRouteRouteImport } from './routes/app/menu/route'
 import { Route as AppOnboardingRouteImport } from './routes/app/onboarding'
 import { Route as AppOrdersRouteImport } from './routes/app/orders'
+import { Route as AppProfileRouteImport } from './routes/app/profile'
 import { Route as AppReportsRouteImport } from './routes/app/reports'
 import { Route as AppRestaurantsRouteImport } from './routes/app/restaurants'
 import { Route as AppTablesRouteImport } from './routes/app/tables'
@@ -54,6 +56,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppLinksRoute = AppLinksRouteImport.update({
   id: '/links',
   path: '/links',
@@ -72,6 +79,11 @@ const AppOnboardingRoute = AppOnboardingRouteImport.update({
 const AppOrdersRoute = AppOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppReportsRoute = AppReportsRouteImport.update({
@@ -131,9 +143,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/app/menu': typeof AppMenuRouteRouteWithChildren
+  '/app/dashboard': typeof AppDashboardRoute
   '/app/links': typeof AppLinksRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/orders': typeof AppOrdersRoute
+  '/app/profile': typeof AppProfileRoute
   '/app/reports': typeof AppReportsRoute
   '/app/restaurants': typeof AppRestaurantsRoute
   '/app/tables': typeof AppTablesRoute
@@ -150,9 +164,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/app/dashboard': typeof AppDashboardRoute
   '/app/links': typeof AppLinksRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/orders': typeof AppOrdersRoute
+  '/app/profile': typeof AppProfileRoute
   '/app/reports': typeof AppReportsRoute
   '/app/restaurants': typeof AppRestaurantsRoute
   '/app/tables': typeof AppTablesRoute
@@ -172,9 +188,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/app/menu': typeof AppMenuRouteRouteWithChildren
+  '/app/dashboard': typeof AppDashboardRoute
   '/app/links': typeof AppLinksRoute
   '/app/onboarding': typeof AppOnboardingRoute
   '/app/orders': typeof AppOrdersRoute
+  '/app/profile': typeof AppProfileRoute
   '/app/reports': typeof AppReportsRoute
   '/app/restaurants': typeof AppRestaurantsRoute
   '/app/tables': typeof AppTablesRoute
@@ -195,9 +213,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/app/menu'
+    | '/app/dashboard'
     | '/app/links'
     | '/app/onboarding'
     | '/app/orders'
+    | '/app/profile'
     | '/app/reports'
     | '/app/restaurants'
     | '/app/tables'
@@ -214,9 +234,11 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/signup'
+    | '/app/dashboard'
     | '/app/links'
     | '/app/onboarding'
     | '/app/orders'
+    | '/app/profile'
     | '/app/reports'
     | '/app/restaurants'
     | '/app/tables'
@@ -235,9 +257,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/app/menu'
+    | '/app/dashboard'
     | '/app/links'
     | '/app/onboarding'
     | '/app/orders'
+    | '/app/profile'
     | '/app/reports'
     | '/app/restaurants'
     | '/app/tables'
@@ -297,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/dashboard': {
+      id: '/app/dashboard'
+      path: '/dashboard'
+      fullPath: '/app/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/links': {
       id: '/app/links'
       path: '/links'
@@ -323,6 +354,13 @@ declare module '@tanstack/react-router' {
       path: '/orders'
       fullPath: '/app/orders'
       preLoaderRoute: typeof AppOrdersRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/profile': {
+      id: '/app/profile'
+      path: '/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/app/reports': {
@@ -416,9 +454,11 @@ const AppMenuRouteRouteWithChildren = AppMenuRouteRoute._addFileChildren(
 
 interface AppRouteRouteChildren {
   AppMenuRouteRoute: typeof AppMenuRouteRouteWithChildren
+  AppDashboardRoute: typeof AppDashboardRoute
   AppLinksRoute: typeof AppLinksRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppOrdersRoute: typeof AppOrdersRoute
+  AppProfileRoute: typeof AppProfileRoute
   AppReportsRoute: typeof AppReportsRoute
   AppRestaurantsRoute: typeof AppRestaurantsRoute
   AppTablesRoute: typeof AppTablesRoute
@@ -429,9 +469,11 @@ interface AppRouteRouteChildren {
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppMenuRouteRoute: AppMenuRouteRouteWithChildren,
+  AppDashboardRoute: AppDashboardRoute,
   AppLinksRoute: AppLinksRoute,
   AppOnboardingRoute: AppOnboardingRoute,
   AppOrdersRoute: AppOrdersRoute,
+  AppProfileRoute: AppProfileRoute,
   AppReportsRoute: AppReportsRoute,
   AppRestaurantsRoute: AppRestaurantsRoute,
   AppTablesRoute: AppTablesRoute,

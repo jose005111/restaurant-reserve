@@ -1,16 +1,19 @@
 import { toast } from 'sonner'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
+  ClipboardList,
   Minus,
   Plus,
-  ShoppingCart,
   Send,
   Trash2,
+  UtensilsCrossed,
   X,
   ExternalLink,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { MotionButton } from '@/components/ui/motion-button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Field } from '@/components/forms/field'
@@ -40,6 +43,7 @@ export function PublicCart({
 }) {
   const cart = useCartStore((state) => state.carts[token] ?? EMPTY_CART)
   const count = cart.lines.reduce((sum, line) => sum + line.quantity, 0)
+  const reduceMotion = useReducedMotion()
   return (
     <Sheet>
       <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -54,13 +58,14 @@ export function PublicCart({
             </a>
           )}
           <SheetTrigger asChild>
-            <Button
-              className="min-h-11 flex-1"
-              aria-label={`Abrir carrinho, ${count} ${count === 1 ? 'produto' : 'produtos'}`}
+            <MotionButton
+              className="min-h-11 flex-1 shadow-lg"
+              whileTap={{ scale: 0.98 }}
+              aria-label={`Abrir lista, ${count} ${count === 1 ? 'produto' : 'produtos'}`}
             >
-              <ShoppingCart className="size-5" />
-              Ver pedido ({count})
-            </Button>
+              <ClipboardList className="size-5" />
+              Ver lista ({count})
+            </MotionButton>
           </SheetTrigger>
         </div>
       </div>
@@ -69,23 +74,31 @@ export function PublicCart({
         showCloseButton={false}
         className="mx-auto max-h-[90dvh] max-w-3xl overflow-y-auto rounded-t-xl"
       >
-        <SheetHeader className="pr-14">
-          <SheetTitle>O teu pedido</SheetTitle>
-          <SheetDescription>
-            Revê os produtos e os dados da mesa antes de enviar.
-          </SheetDescription>
-        </SheetHeader>
-        <SheetClose asChild>
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label="Fechar carrinho"
-            className="absolute right-4 top-4"
-          >
-            <X />
-          </Button>
-        </SheetClose>
-        <PublicCartForm token={token} menu={menu} onCreated={onCreated} />
+        <motion.div
+          className="space-y-4"
+          initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.25, ease: 'easeOut' }}
+        >
+          <SheetHeader className="pr-14">
+            <SheetTitle>A tua lista</SheetTitle>
+            <SheetDescription>
+              Confirma os pratos, as quantidades e os dados da mesa antes de
+              enviar.
+            </SheetDescription>
+          </SheetHeader>
+          <SheetClose asChild>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Fechar lista"
+              className="absolute right-4 top-4"
+            >
+              <X />
+            </Button>
+          </SheetClose>
+          <PublicCartForm token={token} menu={menu} onCreated={onCreated} />
+        </motion.div>
       </SheetContent>
     </Sheet>
   )
@@ -103,6 +116,7 @@ export function PublicCartForm({
   const cart = useCartStore((state) => state.carts[token] ?? EMPTY_CART)
   const { setQuantity, setNote, remove, setDetails } = useCartStore()
   const submission = useSubmitPublicOrder(token)
+  const reduceMotion = useReducedMotion()
   const locked = Boolean(cart.pending) || submission.isPending
   const products = new Map(
     menu.categories.flatMap((category) =>
@@ -179,106 +193,160 @@ export function PublicCartForm({
         </div>
       )}
       {cart.lines.length === 0 && (
-        <p className="py-6 text-center text-muted-foreground">
-          O carrinho está vazio. Adiciona produtos do menu.
-        </p>
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="py-6 text-center text-muted-foreground"
+        >
+          A tua lista está vazia. Adiciona pratos do menu.
+        </motion.p>
       )}
-      <ul className="space-y-4">
-        {cart.lines.map((line) => {
-          const item = products.get(line.menuItemId)
-          return (
-            <li
-              key={line.menuItemId}
-              className="space-y-3 rounded-lg border p-3"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-semibold">{item?.name ?? line.name}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {item
-                      ? money.format((item.priceCents * line.quantity) / 100)
-                      : 'Produto indisponível — remove-o para continuar'}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="size-11"
-                  aria-label={`Remover ${line.name}`}
-                  disabled={locked}
-                  onClick={() => remove(token, line.menuItemId)}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="size-11"
-                  aria-label={`Diminuir quantidade de ${line.name}`}
-                  disabled={locked || line.quantity <= 1}
-                  onClick={() =>
-                    setQuantity(token, line.menuItemId, line.quantity - 1)
-                  }
-                >
-                  <Minus />
-                </Button>
-                <label
-                  className="sr-only"
-                  htmlFor={`quantity-${line.menuItemId}`}
-                >
-                  Quantidade de {line.name}
-                </label>
-                <Input
-                  id={`quantity-${line.menuItemId}`}
-                  type="number"
-                  min={1}
-                  max={99}
-                  className="h-11 w-20 text-center"
-                  value={line.quantity}
-                  disabled={locked}
-                  onChange={(event) =>
-                    setQuantity(
-                      token,
-                      line.menuItemId,
-                      Number(event.target.value),
-                    )
-                  }
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="size-11"
-                  aria-label={`Aumentar quantidade de ${line.name}`}
-                  disabled={locked || line.quantity >= 99}
-                  onClick={() =>
-                    setQuantity(token, line.menuItemId, line.quantity + 1)
-                  }
-                >
-                  <Plus />
-                </Button>
-              </div>
-              <Field
-                label={`Nota para ${line.name}`}
-                htmlFor={`note-${line.menuItemId}`}
-                hint="Opcional. Máximo de 255 caracteres."
+      <motion.ul layout className="space-y-4">
+        <AnimatePresence initial={false} mode="popLayout">
+          {cart.lines.map((line) => {
+            const item = products.get(line.menuItemId)
+            const image = item
+              ? [...item.images].sort(
+                  (a, b) =>
+                    Number(b.isPrimary) - Number(a.isPrimary) ||
+                    a.sortOrder - b.sortOrder,
+                )[0]
+              : undefined
+            return (
+              <motion.li
+                key={line.menuItemId}
+                layout
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{
+                  opacity: 0,
+                  x: reduceMotion ? 0 : 24,
+                  transition: { duration: reduceMotion ? 0 : 0.18 },
+                }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : { type: 'spring', stiffness: 420, damping: 34 }
+                }
+                className="space-y-3 rounded-xl border bg-card p-3 shadow-sm"
               >
-                <Textarea
-                  id={`note-${line.menuItemId}`}
-                  maxLength={255}
-                  disabled={locked}
-                  value={line.note}
-                  onChange={(event) =>
-                    setNote(token, line.menuItemId, event.target.value)
-                  }
-                />
-              </Field>
-            </li>
-          )
-        })}
-      </ul>
+                <div className="flex items-start gap-3">
+                  <div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+                    {image ? (
+                      <img
+                        src={image.url}
+                        alt={image.altText ?? item?.name ?? line.name}
+                        loading="lazy"
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      <div className="grid size-full place-items-center text-muted-foreground">
+                        <UtensilsCrossed className="size-6" aria-hidden="true" />
+                      </div>
+                    )}
+                    <span className="absolute right-1.5 bottom-1.5 grid min-w-6 place-items-center rounded-full bg-primary px-1.5 py-0.5 text-[0.65rem] font-semibold text-primary-foreground shadow-sm">
+                      {line.quantity}
+                    </span>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold">{item?.name ?? line.name}</h3>
+                    <p className="text-sm font-medium text-primary">
+                      {item
+                        ? money.format((item.priceCents * line.quantity) / 100)
+                        : 'Produto indisponível — remove-o para continuar'}
+                    </p>
+                  </div>
+                  <MotionButton
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-11 shrink-0"
+                    aria-label={`Remover ${line.name}`}
+                    disabled={locked}
+                    whileTap={locked ? undefined : { scale: 0.92 }}
+                    onClick={() => remove(token, line.menuItemId)}
+                  >
+                    <Trash2 className="size-4" />
+                  </MotionButton>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MotionButton
+                    type="button"
+                    variant="outline"
+                    className="size-11"
+                    aria-label={`Diminuir quantidade de ${line.name}`}
+                    disabled={locked || line.quantity <= 1}
+                    whileTap={
+                      locked || line.quantity <= 1
+                        ? undefined
+                        : { scale: 0.95 }
+                    }
+                    onClick={() =>
+                      setQuantity(token, line.menuItemId, line.quantity - 1)
+                    }
+                  >
+                    <Minus />
+                  </MotionButton>
+                  <label
+                    className="sr-only"
+                    htmlFor={`quantity-${line.menuItemId}`}
+                  >
+                    Quantidade de {line.name}
+                  </label>
+                  <Input
+                    id={`quantity-${line.menuItemId}`}
+                    type="number"
+                    min={1}
+                    max={99}
+                    className="h-11 w-20 text-center"
+                    value={line.quantity}
+                    disabled={locked}
+                    onChange={(event) =>
+                      setQuantity(
+                        token,
+                        line.menuItemId,
+                        Number(event.target.value),
+                      )
+                    }
+                  />
+                  <MotionButton
+                    type="button"
+                    variant="outline"
+                    className="size-11"
+                    aria-label={`Aumentar quantidade de ${line.name}`}
+                    disabled={locked || line.quantity >= 99}
+                    whileTap={
+                      locked || line.quantity >= 99
+                        ? undefined
+                        : { scale: 0.95 }
+                    }
+                    onClick={() =>
+                      setQuantity(token, line.menuItemId, line.quantity + 1)
+                    }
+                  >
+                    <Plus />
+                  </MotionButton>
+                </div>
+                <Field
+                  label={`Nota para ${line.name}`}
+                  htmlFor={`note-${line.menuItemId}`}
+                  hint="Opcional. Máximo de 255 caracteres."
+                >
+                  <Textarea
+                    id={`note-${line.menuItemId}`}
+                    maxLength={255}
+                    disabled={locked}
+                    value={line.note}
+                    onChange={(event) =>
+                      setNote(token, line.menuItemId, event.target.value)
+                    }
+                  />
+                </Field>
+              </motion.li>
+            )
+          })}
+        </AnimatePresence>
+      </motion.ul>
       {menu.linkType === 'TABLE' ? (
         <p className="rounded-lg bg-muted p-3 text-sm">
           Mesa: {menu.table?.label ?? 'Mesa não identificada'}
@@ -365,10 +433,10 @@ export function PublicCartForm({
       )}
       {!cart.pending && unavailable && (
         <p role="alert" className="text-sm text-destructive">
-          Há produtos indisponíveis no carrinho.
+          Há produtos indisponíveis na lista.
         </p>
       )}
-      <Button
+      <MotionButton
         type="submit"
         className="min-h-11 w-full"
         disabled={
@@ -379,6 +447,7 @@ export function PublicCartForm({
               unavailable ||
               total > 2147483647))
         }
+        whileTap={submission.isPending ? undefined : { scale: 0.98 }}
       >
         <Send className="size-4" />
         {submission.isPending
@@ -386,7 +455,7 @@ export function PublicCartForm({
           : cart.pending
             ? 'Tentar enviar o mesmo pedido'
             : 'Confirmar e enviar pedido'}
-      </Button>
+      </MotionButton>
       {cart.lastOrderCode && (
         <a
           href={`/orders/${encodeURIComponent(cart.lastOrderCode)}`}

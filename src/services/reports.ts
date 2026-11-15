@@ -1,5 +1,9 @@
 import { api } from "@/lib/api";
-import type { ReportQuery, ReportSummary } from "@/types/api";
+import type {
+  OperationsDashboard,
+  ReportQuery,
+  ReportSummary,
+} from "@/types/api";
 
 export async function getReportSummary(
   params: ReportQuery,
@@ -7,4 +11,16 @@ export async function getReportSummary(
 ): Promise<ReportSummary> {
   return (await api.get<ReportSummary>("/reports/summary", { params, signal }))
     .data;
+}
+
+export async function getOperationsDashboard(
+  params: ReportQuery,
+  signal?: AbortSignal,
+): Promise<OperationsDashboard> {
+  return (
+    await api.get<OperationsDashboard>("/reports/dashboard", {
+      params,
+      signal,
+    })
+  ).data;
 }
